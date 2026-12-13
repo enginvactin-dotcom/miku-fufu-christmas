@@ -37,6 +37,7 @@
     "files": {
       "docs/jingle.ogg": "1979b57f3730ae6c572a962843ee2687254e2c63444c62e92ab6f5425de72b8f",
       "docs/jingle.mp3": "56aa609e3a6c662da6ce10dad01e263ed851036bb3eaebe711b2af21dab925de"
-    }
+    },
+    "embedded_mp3_sha256": "b90b8410a644a657c83dd189bae656cb245138f7fc2f9bae75c139663e21f226"
   }
 ]

@@ -1599,83 +1599,105 @@ function backdrop(T,renderer,scene,town,camera,light){
  return {bake};
 }
 
-// The original performance is pre-cut at a musical rest. The analyser drives the lights and metering.
+// Start the embedded performance during the tap. Web Audio is optional for the two effects.
 function snowMusic(sources,score){
- let ctx,master,bus,song,loading,zero=0,active=false,raf=0,probe,volume=0;
- const library={},root={harp:71.89,bell:80};
- const hud=document.getElementById('lyrics'),bars=[...hud.querySelectorAll('b')];
- const points=new Float32Array(1024);
- function position(){return ctx&&song?Math.max(0,ctx.currentTime-zero):0}
- function pulse(){return active?volume:0}
+ const song=document.getElementById('bgm'),hud=document.getElementById('lyrics');
+ const bars=[...hud.querySelectorAll('b')],buffer={},root={harp:71.89,bell:80};
+ const envelope=Uint8Array.from(atob(score.levels),c=>c.charCodeAt(0));
+ let ctx,bus,desired=false,active=false,frame=0,level=0,sequence=0,timer,wasHidden=false;
+ let onStatus=()=>{};
+ song.volume=.59;
  function meter(){
-  cancelAnimationFrame(raf);raf=0;
+  cancelAnimationFrame(frame);
   if(!active||document.hidden)return;
-  probe.getFloatTimeDomainData(points);
-  let v=0;for(let i=0;i<points.length;i++)v+=points[i]*points[i];
-  const loud=Math.min(1,Math.sqrt(v/points.length)*8.1);
-  volume+=(loud-volume)*(loud>volume?.74:.19);
-  for(let i=0;i<bars.length;i++)bars[i].style.transform='scaleY('+(.18+.86*volume*(.7+.36*Math.cos(i*2+position()*13)))+')';
-  raf=requestAnimationFrame(meter);
+  const t=song.currentTime,a=Math.floor(t*20);
+  const value=((envelope[a]||0)*(1-(t*20-a))+(envelope[a+1]||0)*(t*20-a))/255;
+  level+=(value-level)*(value>level?.68:.19);
+  bars.forEach((b,i)=>b.style.transform='scaleY('+(.18+.86*level*(.7+.36*Math.cos(i*2+t*13)))+')');
+  frame=requestAnimationFrame(meter);
+ }
+ function update(state,message=''){
+  active=state==='playing';
+  hud.hidden=!active;
+  document.body.classList.toggle('singing',active);
+  if(!active){cancelAnimationFrame(frame);level=0}
+  else{clearTimeout(timer);meter()}
+  onStatus(desired,state,message);
+ }
+ function effects(){
+  try{
+   if(!ctx){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    ctx=new Audio({latencyHint:'interactive'});
+    bus=ctx.createGain();bus.gain.value=.59;bus.connect(ctx.destination);
+    for(const id of ['bell','harp']){
+     readAsset(sources[id]).then(bytes=>ctx.decodeAudioData(bytes))
+      .then(data=>{buffer[id]=data}).catch(()=>{});
+    }
+   }
+   ctx.resume().catch(()=>{});
+  }catch{/* Music is independent from the effect mixer. */}
  }
  function play(id,n,t,v,span=1.24,pan=0){
-  if(!active||!library[id])return;
-  const q=ctx.createBufferSource(),a=ctx.createGain(),p=ctx.createStereoPanner();
-  q.buffer=library[id];q.playbackRate.value=2**((n-root[id])/12);
+  if(!active||!buffer[id]||ctx?.state!=='running')return;
+  const q=ctx.createBufferSource(),a=ctx.createGain();
+  q.buffer=buffer[id];q.playbackRate.value=2**((n-root[id])/12);
   a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v,t+.005);
   a.gain.setTargetAtTime(.0001,t+span*.44,span*.154);
-  p.pan.value=pan;q.connect(a);a.connect(p);p.connect(bus);q.start(t);q.stop(t+span+.48);
- }
- async function load(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});
-  master=ctx.createGain();master.gain.value=.59;
-  bus=ctx.createGain();bus.connect(master);
-  probe=ctx.createAnalyser();probe.fftSize=1024;
-  master.connect(probe).connect(ctx.destination);
-  await Promise.all(Object.entries(sources).map(async([id,data])=>{
-   const mp3=id==='jingle' && !document.createElement('audio').canPlayType('audio/ogg; codecs="opus"');
-   const decode=async url=>ctx.decodeAudioData(await readAsset(url));
-   try{library[id]=await decode(mp3?'./jingle.mp3':data)}
-   catch(error){
-    if(id!=='jingle'||mp3)throw error;
-    library[id]=await decode('./jingle.mp3');
-   }
-  }));
-  if(!library.jingle||!library.harp||!library.bell)throw Error('音色未能解码');
-  song=ctx.createBufferSource();song.buffer=library.jingle;
-  song.loop=true;song.loopStart=0;song.loopEnd=Math.min(score.seconds,song.buffer.duration);
-  song.connect(master);zero=ctx.currentTime+.026;song.start(zero);
- }
- async function change(value){
-  if(!value){
-   active=false;cancelAnimationFrame(raf);hud.hidden=true;document.body.classList.remove('singing');
-   if(ctx)await ctx.suspend();return;
-  }
-  if(!loading)loading=load();
-  try{await ctx.resume();await loading}
-  catch(e){if(ctx)await ctx.close().catch(()=>{});loading=null;ctx=null;throw e}
-  active=true;hud.hidden=false;document.body.classList.add('singing');
-  if(document.hidden){await ctx.suspend();return}
-  meter();
- }
- function visible(on){
-  if(!active||!ctx)return;
-  if(!on){cancelAnimationFrame(raf);ctx.suspend()}
-  else ctx.resume().then(meter);
+  q.connect(a);
+  if(ctx.createStereoPanner){
+   const p=ctx.createStereoPanner();p.pan.value=pan;a.connect(p);p.connect(bus);
+  }else a.connect(bus);
+  q.start(t);q.stop(t+span+.48);
  }
  function ring(kind=0,run=false){
-  if(!active)return;
-  const t=ctx.currentTime+.01;
-  const seq=run?[77,81,84,89,93]:[[77,79,81,84,89][kind%5]];
-  seq.forEach((n,i)=>play('harp',n,t+i*.086,.131-i*.013,.95,(i-2)*.14));
+  if(!active||!ctx)return;
+  const t=ctx.currentTime+.01,notes=run?[77,81,84,89,93]:[[77,79,81,84,89][kind%5]];
+  notes.forEach((n,i)=>play('harp',n,t+i*.086,.131-i*.013,.95,(i-2)*.14));
   if(run)play('bell',89,t+.19,.055,1);
  }
- function state(){
-  const buf=new Float32Array(1024);if(probe)probe.getFloatTimeDomainData(buf);
-  return {active,status:ctx?.state||'off',samples:Object.keys(library).length,title:score.title,performer:score.performer,
-    seconds:position(),length:library.jingle?.duration??0,loop:!!song?.loop,
-    level:volume,peak:Math.max(...buf)};
+ function stop(message=''){
+  ++sequence;desired=false;wasHidden=false;clearTimeout(timer);
+  song.pause();ctx?.suspend().catch(()=>{});update('paused',message);
  }
- return {change,ring,visible,pulse,state};
+ function change(value){
+  if(!value){stop();return}
+  desired=true;wasHidden=false;
+  const version=++sequence;
+  clearTimeout(timer);update('starting');
+  const failed=()=>{
+   if(desired&&version===sequence&&!document.hidden)stop('音乐未能播放，请重试或用系统浏览器打开');
+  };
+  try{
+   if(song.error)song.load();
+   const started=song.play();
+   started?.catch(failed);
+   effects();
+   if(!active)timer=setTimeout(failed,10000);
+  }catch{failed()}
+ }
+ song.addEventListener('playing',()=>{
+  if(desired&&!document.hidden&&!song.paused)update('playing');
+  else song.pause();
+ });
+ song.addEventListener('pause',()=>{
+  if(desired&&song.paused&&!document.hidden&&!wasHidden)stop();
+ });
+ song.addEventListener('error',()=>{
+  if(desired)stop('音乐加载失败，请重试');
+ });
+ function visible(on){
+  if(!desired)return;
+  if(!on){
+   wasHidden=true;++sequence;clearTimeout(timer);song.pause();ctx?.suspend().catch(()=>{});update('hidden');
+  }else if(wasHidden)change(true);
+ }
+ function state(){
+  return {active,status:active?'running':desired?'waiting':'off',samples:Object.keys(buffer).length+Number(song.readyState>=2),
+   title:score.title,performer:score.performer,seconds:song.currentTime,length:song.duration||0,loop:song.loop,level};
+ }
+ return {change,ring,visible,state,pulse:()=>level,listen:fn=>{onStatus=fn}};
 }
 
 // Separate, larger geometry and small in-engine portraits for the wardrobe.
@@ -1933,16 +1955,14 @@ async function init(make,cfg,R){
  UI('reset').onclick=home;
  UI('pour').onclick=party;
  UI('hold').onclick=()=>pause(!paused);
- UI('sound').onclick=async()=>{
-  const button=UI('sound');button.disabled=true;
-  const timer=setTimeout(()=>notify('正在加载《Jingle Bells》…',60000),450);
-  const finish=()=>{clearTimeout(timer);if(UI('toast').textContent==='正在加载《Jingle Bells》…')UI('toast').hidden=true};
-  try{
-   await music.change(!audioOn);audioOn=!audioOn;
-   icon('sound',audioOn?'note':'mute',audioOn?'暂停《Jingle Bells》':'播放《Jingle Bells》',audioOn);
-  }catch(err){notify('音乐没有启动，请再点一次');console.warn(String(err))}
-  finally{finish();button.disabled=false}
- };
+ music.listen((requested,state,message)=>{
+  audioOn=requested;
+  const label=state==='starting'?'取消播放':requested?'暂停《Jingle Bells》':'播放《Jingle Bells》';
+  icon('sound',requested?'note':'mute',label,requested);
+  UI('sound').setAttribute('aria-busy',String(state==='starting'));
+  if(message)notify(message,3500);
+ });
+ UI('sound').onclick=()=>music.change(!audioOn);
  UI('full').onclick=async()=>{
   try{
    if(document.fullscreenElement)await document.exitFullscreen();
