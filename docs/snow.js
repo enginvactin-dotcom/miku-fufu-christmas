@@ -1599,14 +1599,19 @@ function backdrop(T,renderer,scene,town,camera,light){
  return {bake};
 }
 
-// Start the embedded performance during the tap. Web Audio is optional for the two effects.
+// One native audio element. Every tap acts on the same player.
 function snowMusic(sources,score){
  const song=document.getElementById('bgm'),hud=document.getElementById('lyrics');
  const bars=[...hud.querySelectorAll('b')],buffer={},root={harp:71.89,bell:80};
+ let ctx,bus;
  const envelope=Uint8Array.from(atob(score.levels),c=>c.charCodeAt(0));
- let ctx,bus,desired=false,active=false,frame=0,level=0,sequence=0,timer,wasHidden=false;
+ let desired=false,active=false,frame=0,level=0,sequence=0,timer,wasHidden=false,channel;
  let onStatus=()=>{};
- song.volume=.59;
+ song.volume=.59;song.muted=true;
+ try{
+  channel=new BroadcastChannel('miku-fufu-christmas-music');
+  channel.onmessage=e=>{if(e.data==='playing'&&desired)stop()};
+ }catch{}
  function meter(){
   cancelAnimationFrame(frame);
   if(!active||document.hidden)return;
@@ -1636,7 +1641,7 @@ function snowMusic(sources,score){
       .then(data=>{buffer[id]=data}).catch(()=>{});
     }
    }
-   ctx.resume().catch(()=>{});
+   bus.gain.value=.59;ctx.resume().catch(()=>{});
   }catch{/* Music is independent from the effect mixer. */}
  }
  function play(id,n,t,v,span=1.24,pan=0){
@@ -1657,9 +1662,14 @@ function snowMusic(sources,score){
   notes.forEach((n,i)=>play('harp',n,t+i*.086,.131-i*.013,.95,(i-2)*.14));
   if(run)play('bell',89,t+.19,.055,1);
  }
+ function silence(){
+  song.muted=true;song.pause();
+  if(bus)bus.gain.value=0;
+  ctx?.suspend().catch(()=>{});
+ }
  function stop(message=''){
   ++sequence;desired=false;wasHidden=false;clearTimeout(timer);
-  song.pause();ctx?.suspend().catch(()=>{});update('paused',message);
+  silence();update('paused',message);
  }
  function change(value){
   if(!value){stop();return}
@@ -1671,6 +1681,7 @@ function snowMusic(sources,score){
   };
   try{
    if(song.error)song.load();
+   song.muted=false;
    const started=song.play();
    started?.catch(failed);
    effects();
@@ -1678,7 +1689,7 @@ function snowMusic(sources,score){
   }catch{failed()}
  }
  song.addEventListener('playing',()=>{
-  if(desired&&!document.hidden&&!song.paused)update('playing');
+  if(desired&&!document.hidden&&!song.paused){update('playing');channel?.postMessage('playing')}
   else song.pause();
  });
  song.addEventListener('pause',()=>{
@@ -1690,11 +1701,12 @@ function snowMusic(sources,score){
  function visible(on){
   if(!desired)return;
   if(!on){
-   wasHidden=true;++sequence;clearTimeout(timer);song.pause();ctx?.suspend().catch(()=>{});update('hidden');
+   wasHidden=true;++sequence;clearTimeout(timer);silence();update('hidden');
   }else if(wasHidden)change(true);
  }
+ window.addEventListener('pagehide',()=>stop());
  function state(){
-  return {active,status:active?'running':desired?'waiting':'off',samples:Object.keys(buffer).length+Number(song.readyState>=2),
+  return {active,status:active?'running':desired?'waiting':'off',samples:Number(song.readyState>=2),
    title:score.title,performer:score.performer,seconds:song.currentTime,length:song.duration||0,loop:song.loop,level};
  }
  return {change,ring,visible,state,pulse:()=>level,listen:fn=>{onStatus=fn}};
@@ -1957,7 +1969,8 @@ async function init(make,cfg,R){
  UI('hold').onclick=()=>pause(!paused);
  music.listen((requested,state,message)=>{
   audioOn=requested;
-  const label=state==='starting'?'取消播放':requested?'暂停《Jingle Bells》':'播放《Jingle Bells》';
+  const label=requested?'关闭音乐':'开启音乐';
+  UI('music-label').textContent=label;
   icon('sound',requested?'note':'mute',label,requested);
   UI('sound').setAttribute('aria-busy',String(state==='starting'));
   if(message)notify(message,3500);
