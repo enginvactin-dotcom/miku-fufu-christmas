@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2148">
+<title>初音圣诞树 · Miku Fufu</title>
+<meta name="description" content="66 只初音布偶搭起一棵圣诞树。点一下，下一场初音雨，再把喜欢的画面存成圣诞贺卡。">
+<meta name="robots" content="noindex, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="初音圣诞树 · Miku Fufu">
+<meta property="og:description" content="66 只初音布偶搭起一棵圣诞树。点一下，下一场初音雨，再把喜欢的画面存成圣诞贺卡。">
+<meta property="og:image" content="https://enginvactin-dotcom.github.io/miku-fufu-christmas/cover.jpg">
+<meta property="og:image:width" content="1728">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="雪地里由初音布偶搭起的圣诞树">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ -->
+<style>:root{color-scheme:light;--aqua:#5df6e3;--blue:#143d68;--berry:#fa3e53;--paper:#f7fcff;--titleW:min(33vw,55dvh);--heroX:21.5vw;--titleY:12.4dvh;--floor:clamp(17px,2.43dvh,38px);font:16px/1.5 system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow:hidden;margin:0;height:100%;width:100%;background:#0b2354;color:white;user-select:none;overscroll-behavior:none}
+button{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;border:0;padding:0;color:inherit;background:none;font:inherit;white-space:nowrap;position:relative;touch-action:manipulation;transition:transform .16s ease,box-shadow .16s ease,background-color .2s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(2px) scale(.97)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffc15d;outline-offset:4px}
+button:disabled{cursor:progress;opacity:.68}
+button svg,.hint svg,.albumtop svg,#prep svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+.defs{position:absolute;left:-110vw}
+[hidden]{display:none!important}
+#world,#prep{position:fixed;inset:0;overflow:hidden}
+#field{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#field:focus{outline-offset:-4px}
+#field:active,#solo:active{cursor:grabbing}
+header{position:absolute;top:max(env(safe-area-inset-top),clamp(18px,3.35vh,44px));left:3.55vw;right:3.55vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand,nav,.hint,.actions,.utility,.albumactions,.albumtop,.albumtop>span,#collection,.avatars{display:flex;align-items:center}
+.brand{gap:10px;text-shadow:0 2px 4px #00173822}
+.logo{width:54px;height:46px;filter:drop-shadow(0 2px 4px #0b1f4938)}
+.brand>span{font:1000 22px/1 "Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;letter-spacing:.006em}
+.brand>span span{margin-left:5px;color:#77fbe5}
+nav{pointer-events:auto;gap:12px}
+.tool,.paper,.turn{border-radius:100px;min-width:44px;height:44px;backdrop-filter:blur(12px)}
+.tool{background:#10315e75;color:#faffff;border:1px solid #d5f7ff58;box-shadow:inset 0 0 12px #acddfa10}
+.tool:hover,.tool[aria-pressed=true]{background:#e5fbff32;border-color:#e4ffff8a}
+.tool[aria-pressed=true]{color:#8cffe7}
+.greeting{pointer-events:none;position:absolute;inset:0}
+#title{position:absolute;width:var(--titleW);left:var(--heroX);top:var(--titleY);margin:0;transform:translateX(-50%);filter:drop-shadow(0 6px 12px #041b4452)}
+#lettering{width:100%;display:block;overflow:visible}
+.actions{position:absolute;top:calc(var(--titleY) + var(--titleW)*.79 + 2.8dvh);left:var(--heroX);transform:translateX(-50%);gap:14px;pointer-events:auto;justify-content:center}
+.action{height:clamp(49px,6.38dvh,62px);gap:.52em;font-size:clamp(15px,1.22vw,20px);font-weight:750;letter-spacing:.018em;line-height:1;border-radius:50px;padding:0 1.54em}
+.action svg{width:1.29em;height:1.29em}
+.primary{isolation:isolate;background:linear-gradient(170deg,#ff6262 0%,#fa334e 70%,#f52446 100%);box-shadow:0 5px 0 #b21f42,0 9px 21px #4b133a55,inset 0 2px 1px #ffce9b75;color:#fffaf4;text-shadow:0 1px 2px #92092e33}
+.primary:before{content:'';position:absolute;inset:4px;border:1px dashed #ffe2caad;border-radius:50px;z-index:-1}
+.primary:hover{box-shadow:0 6px 0 #ba2146,0 11px 25px #71143a69,inset 0 2px 1px #fff2ab80}
+.primary:active{box-shadow:0 2px 0 #aa193d,0 3px 13px #71143a33}
+.secondary{border:1px solid #f2fbff82;background:#133662c7;backdrop-filter:blur(13px);box-shadow:0 5px 15px #05163a31,inset 0 0 14px #dcffff12;color:white;padding:0 1.28em}
+.secondary:hover{background:#124778f2}
+.hint,.utility,#collection{position:absolute;bottom:max(var(--floor),env(safe-area-inset-bottom));font-size:14px;font-weight:615}
+.hint{left:var(--cx,62.5%);transform:translateX(-50%);align-items:center;height:42px;gap:11px;font-size:13px;line-height:1;color:#36547d;white-space:nowrap;pointer-events:none;text-shadow:0 1px 1px #edfff9}
+.hint svg{width:29px;height:24px;stroke-width:1.7}
+.hint i{width:3px;height:3px;border-radius:100%;background:#47628cb5}
+.utility{right:3.55vw;gap:10px}
+.paper,#collection{border:1px solid #fffe;backdrop-filter:blur(16px);color:#163d69;background:#fcffffbc;box-shadow:0 3px 11px #19397917}
+.paper:hover,#collection:hover{background:#fff}
+.paper svg{width:20px;height:20px}
+#postcard{gap:.53em;padding:0 18px}
+#collection{left:3.55vw;border-radius:28px;padding:5px 12px 5px 7px;gap:8px;height:46px}
+#collection svg{height:15px;width:15px;margin-left:-3px}
+.avatars{display:flex;align-items:center;padding-left:10px}
+.avatars img{margin-left:-10px;width:34px;height:34px;border:1.5px solid #fff;border-radius:50%;background:#d2f0ff}
+.avatars img:nth-child(2){background:#ffe2e3}.avatars img:nth-child(3){background:#cbf6ee}
+#toast{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);border-radius:30px;box-shadow:0 6px 18px #06183527;background:#102c50e5;color:white;font-size:14px;padding:10px 20px;white-space:nowrap;pointer-events:none}
+#prep{background:radial-gradient(ellipse at 60% 90%,#106b91,#071934);display:flex;gap:16px;align-items:center;justify-content:center;font-size:15px;color:#edffff;z-index:12}
+#prep svg{color:var(--aqua);width:34px;height:34px;stroke-width:1.3;animation:roll 4.5s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+dialog{padding:0;border:1px solid #faffffcd;background:var(--paper);color:var(--blue);border-radius:28px;width:min(580px,93vw);overflow:auto;max-width:none;max-height:94dvh;box-shadow:0 25px 135px #00193f66}
+dialog::backdrop{background:#091a3e9c;backdrop-filter:blur(9px)}
+.albumbody{text-align:center;padding:19px clamp(16px,3.7vw,32px) 16px;background:radial-gradient(ellipse at 52% 25%,#fff 1%,#ffffff33 43%,transparent 67%),linear-gradient(170deg,#cff4ff,#eef8ff 54%,#fffdfc)}
+.albumtop{justify-content:space-between;position:relative;font-weight:750}
+.albumtop>span{gap:8px;font-size:16px}
+.albumtop>span#folio{position:absolute;left:50%;transform:translateX(-50%);color:#577493;font-weight:600;font-size:14px;letter-spacing:.09em}
+#close,.turn{background:#ffffff9c;color:#193e6d;border:1px solid #badfea;min-width:38px;height:38px}
+#close:hover,.turn:hover{background:white}
+.model{position:relative;height:clamp(193px,40.8dvh,362px);margin:0 auto;display:grid;place-items:center}
+.model:before{content:'';position:absolute;bottom:5%;left:21%;right:21%;height:12%;background:radial-gradient(ellipse,#3156804d,transparent 67%);transform:rotate(-2deg)}
+#solo{position:absolute;max-height:100%;width:auto;max-width:94%;cursor:grab;touch-action:none}
+.turn{position:absolute}#prev{left:0}#next{right:0}
+#albumname{font-size:clamp(21px,3vh,27px);margin:0 0 5px;color:#123e64;letter-spacing:.02em}
+#about{margin:0;font-size:14px;line-height:1.62;color:#4a6180}
+#portraits{margin:21px auto 19px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+#portraits button{border:2px solid transparent;background:#deecf7;border-radius:50%;width:10.4%;aspect-ratio:1;overflow:hidden}
+#portraits button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+#portraits img{width:100%;height:100%;object-fit:contain}
+.albumactions{gap:14px;justify-content:center}
+.albumactions .action{font-size:15px;height:48px}
+.albumactions .secondary{color:#163f64;background:white;border:1px solid #c3d7e8;box-shadow:0 2px 7px #1036590c}
+.credit{margin:22px 0 0;color:#617387;font-size:10.5px;line-height:1.65}
+@media(max-aspect-ratio:13/10){:root{--heroX:20vw;--titleW:36vw;--titleY:19vh}.actions{gap:10px}.actions .action{font-size:14px;padding:0 16px}.hint{left:48%}}
+@media(max-width:1040px){.action{height:45px}.actions{gap:10px}.actions .action{font-size:14px;padding:0 17px}.tool,.paper{min-width:38px;height:38px}#collection{height:40px}.avatars img{width:30px;height:30px}.hint{font-size:12px;gap:7px;left:50%}}
+@media(max-aspect-ratio:19/20){
+ :root{--heroX:50%;--titleW:min(57vw,26.1dvh);--titleY:6.7dvh}
+ .brand>span{font-size:17px}.brand{gap:6px}.logo{width:39px;height:31px}
+ header{top:max(13px,env(safe-area-inset-top));left:4.1vw;right:4.1vw}
+ nav{gap:8px}.tool{min-width:35px;height:35px}.tool svg{width:18px}
+ .actions{top:auto;bottom:max(8.6dvh,env(safe-area-inset-bottom));gap:12px}
+ .actions .action{font-size:15px;height:49px;padding:0 1.45em}
+ .actions .secondary{color:#123f69;background:#ffffffeb;box-shadow:0 4px 12px #3760a227}
+ .hint{top:78.5%;height:25px;left:50%;gap:9px;font-size:12px}
+ #collection,.utility{bottom:max(1.76dvh,env(safe-area-inset-bottom));font-size:12px}
+ #collection{left:4.5vw;gap:6px;height:34px;padding:2px 8px;background:#f8ffff86}.avatars img{width:26px;height:26px}
+ .utility{right:4.5vw;gap:8px}.utility button{height:34px;min-width:34px}
+ .utility svg{width:17px;height:17px}#postcard{padding:0 12px}
+ #toast{bottom:21%}
+}
+@media(max-width:500px){
+ .albumbody{padding:13px 15px}
+ #portraits{gap:1.3vw;margin:16px auto}
+ #portraits button{border-width:1px}
+ .model{height:clamp(180px,36dvh,310px)}
+ #about{font-size:13px;min-height:3em;margin-inline:12px}
+ .albumactions .action{font-size:14px;height:44px}
+ .credit{font-size:9px;margin:19px 0 0}
+ .turn{min-width:32px;height:32px}
+ .actions .action{font-size:14px;height:46px;padding:0 19px}
+ .brand>span{font-size:15px}
+}
+@media(max-height:710px) and (max-aspect-ratio:19/20){:root{--titleY:8dvh;--titleW:22dvh}.hint{display:none}.actions{bottom:10.6dvh}.actions .action{height:41px}}
+@media(max-height:560px) and (min-aspect-ratio:19/20){
+ :root{--titleY:12vh;--titleW:49vh;--floor:10px}header{top:10px}.logo{width:36px;height:30px}.brand>span{font-size:15px}.actions .action{font-size:12px;height:37px;padding:0 13px}
+ .actions{gap:8px;top:56%}.hint{display:none}nav{gap:8px}.tool,.paper,#collection{min-width:32px;height:32px;font-size:11px}button svg{width:17px;height:17px}.avatars img{width:25px;height:25px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}#prep svg{animation:none}}
+
+#title,.actions,.hint{transition:opacity .23s ease}
+.near #title,.near .actions,.near .hint{opacity:0;pointer-events:none}
+#which{overflow:hidden;text-overflow:ellipsis;max-width:12em}
+#pour.busy:after{content:"";position:absolute;inset:0;border-radius:44px;border:2px solid #ffe8b6;animation:shine 1.28s ease-out 3;pointer-events:none}
+@keyframes shine{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.22)}}
+@media(max-width:510px){#which{max-width:7em}}
+@media(prefers-reduced-motion:reduce){#title,.actions,.hint{transition:none}#pour.busy:after{animation:none;opacity:0}}
+
+/* Controls stay above the pile, including when all entry lanes are blocked. */
+#lyrics{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:30px;padding:0 15px;height:42px;background:#0e2857b8;color:#d8edf9;font-size:15px;backdrop-filter:blur(10px)}
+#lyrics{gap:10px;font-weight:660;letter-spacing:.004em}
+#lyrics i{display:flex;align-items:center;gap:2px;height:18px}
+#lyrics b{display:block;width:3px;height:100%;border-radius:2px;background:#83ffe0;transform:scaleY(.5)}
+#lyrics b:nth-child(2){height:76%}
+#lyrics b:nth-child(4){height:60%}
+#sweep{gap:6px;padding:0 12px}
+#sweep #total{min-width:18px;background:#e2f1fc;color:#174870;border-radius:20px;font:750 12px/21px system-ui;padding:0 5px;text-align:center;font-variant-numeric:tabular-nums}
+#sweep:hover{background:#faffff}
+#sweep:hover svg{transform:rotate(-12deg)}
+.utility{gap:8px}
+.hint{left:50%}
+.drift .hint{background:#f2fbffcc;backdrop-filter:blur(12px);padding:0 14px;border-radius:40px}
+.drift .paper,.drift #collection{background:#f7fdffed;box-shadow:0 3px 17px #00305935}
+.crowded .tool,.crowded .tool[aria-pressed=true]{background:#102b59c7}
+.crowded .brand{filter:drop-shadow(0 1px 3px #0b2049)}
+.crowded .hint,.covered #title{opacity:0;pointer-events:none}
+.covered #sweep{background:#ff344c;color:white;border-color:#ff8290;box-shadow:0 2px 6px #8f1f4870}
+.covered #sweep #total{color:#cb2c43;background:#fff7f7}
+@media(max-width:1040px){#sweep{padding:0 10px}#lyrics{height:36px;font-size:13px}}
+@media(max-width:880px) and (min-aspect-ratio:19/20){.hint{display:none}}
+@media(max-width:650px){
+ .singing .brand>span{display:none}
+ #postcard span{display:none}#postcard{padding:0}
+ #sweep{gap:4px;padding:0 9px}
+ .utility{gap:6px}
+ #sweep #total{line-height:18px;font-size:11px}
+ #lyrics{height:33px;gap:4px;padding:0 11px}
+}
+@media(max-width:410px){
+ #which{max-width:5em}
+ #collection{max-width:39vw}
+ .avatars img{width:22px;height:22px}
+ .avatars img:first-child:not(:only-child){display:none}
+ .utility{gap:4px}
+ #sweep{padding:0 8px;gap:4px}
+}
+@media(max-width:350px){
+ #sweep svg{display:none}#which{max-width:4em}
+ #collection{gap:4px}
+ .utility{right:3.2vw}#collection{left:3.2vw}
+}
+@media(prefers-reduced-motion:reduce){#lyrics b{transform:scaleY(.7)!important}}
+
+.credit a{color:inherit;text-underline-offset:2px}.credit a:hover{color:#143f74}
+</style>
+<link rel="modulepreload" href="./core.js">
+<link rel="modulepreload" href="./three.js">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V5L21 3v12M9 9l12-2"/><ellipse cx="5.8" cy="17.6" rx="3.1" ry="2.5"/><ellipse cx="17.8" cy="15.6" rx="3.1" ry="2.5"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M11 17V4.5l8-1.6V7M11 9l3-.6M16.5 12.3l5 5m0-5-5 5"/><ellipse cx="7.3" cy="17.8" rx="3.6" ry="2.9"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.8" d="M8 5v14M16 5v14"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12Z" fill="currentColor"/></symbol>
+ <symbol id="enter" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M3 4.5q5-1.7 9 1.5 4-3.2 9-1.5V19q-5-1.7-9 1.4-4-3.1-9-1.4zM12 6v14"/><path d="M6 8.6l2.7.5M6 12.1l2.7.5"/></symbol>
+ <symbol id="shower" viewBox="0 0 24 24"><path d="M5.5 14A4 4 0 0 1 5 6.1a6.5 6.5 0 0 1 12.4.6A3.8 3.8 0 0 1 19 14m-7-3v9M8 13.4l8 4.6M8 18l8-4.6M4 19v.1M20 19v.1"/></symbol>
+ <symbol id="cam" viewBox="0 0 24 24"><path d="M8.5 4h7L17 7h3c1.2 0 2 .9 2 2v9c0 1.1-.8 2-2 2H4a2 2 0 0 1-2-2V9c0-1.1.8-2 2-2h3Z"/><circle cx="12" cy="13.1" r="3.85"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><path d="M12 9v6M9 12h6"/></symbol>
+ <symbol id="drag" viewBox="0 0 32 24"><path d="M10 6C-3 9-1 16 13 18.1M21 6c14 3 13 10-2 12.1M22 14l-4 4 4 3"/><path d="M15 5v8m-3-4 3 4 3-4" opacity="0"/></symbol>
+ <symbol id="backward" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+ <symbol id="forward" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.3-1.3 4.5-3M14.3 8C16 6 17 6 19 6h2m-3-3 3 3-3 3"/></symbol>
+ <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 10l4.2-.7L6 5M18 19l-1.2-4.3L21 14M3 17 21 7M3 14l4.2.7L6 19M18 5l-1.2 4.3L21 10"/></symbol>
+ <symbol id="broom" viewBox="0 0 24 24"><path d="m20.6 2.6-9.4 9.2m-3-1.9 6.3 6.2M4.2 15.2c.8-2.8 3-5.8 5.7-6.6l5.7 5.8c-1.3 2.3-1.5 4.6-.1 6.3-4.6.8-9.4-.4-13.3-2.6 1-.8 1.6-1.7 2-2.9Zm4.3 1.1-1.9 3.4m4.9-1.9-.8 2.7"/><path d="M18.7 7.5v4m-2-2h4M6.5 2v4m-2-2h4" stroke-width="1.5"/></symbol>
+</defs>
+</svg>
+<main id="world">
+ <canvas id="field" tabindex="0" aria-label="三维布偶圣诞树。拖动旋转，滚轮缩放，点雪地落下一只初音。"></canvas>
+ <header>
+  <div class="brand">
+   <svg viewBox="0 0 66 52" aria-hidden="true" class="logo">
+    <g stroke="#f9fffa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M19 13C6 11 11 36 3 43Q20 47 23 24M47 13C60 11 55 36 63 43Q45 47 43 24" fill="#22cfcc"/>
+     <path d="M13 20L10 14 17 9 22 15M53 20L56 14 49 9 44 15" fill="#f74b67"/>
+     <path d="M20 39C8 28 14 4 33 4s25 24 13 35Q33 47 20 39Z" fill="#3de1d2"/>
+     <path d="M15 29Q21 27 23 17Q27 25 36 29L38 18Q43 25 51 28Q49 40 33 41Q17 40 15 29Z" fill="#ffebdd" stroke="none"/>
+    </g>
+    <path d="M24 29v3m17-3v3" stroke="#482739" stroke-width="3.1" stroke-linecap="round"/>
+    <path d="M29 33q4 7 8 0Z" fill="#e86375"/>
+    <path d="M19 34h3m22 0h3" stroke="#fa9dae" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M17 38q15 6 30 0l-2 7q-8 4-26 0Z" fill="#fb405b" stroke="#fff" stroke-width="1.7"/>
+    <path d="M32 39q-1-1 0 8m5-7v7" stroke="#fff" stroke-width="1.6"/>
+   </svg>
+   <span>MIKU<span>FUFU</span></span>
+  </div>
+  <nav aria-label="播放与显示">
+   <span id="lyrics" role="status" title="Jingle Bells · Kevin MacLeod · 钢琴、钟琴与钢片琴" hidden><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Jingle Bells</span>
+   <button class="tool" id="sound" title="播放《Jingle Bells》" aria-label="播放《Jingle Bells》" aria-pressed="false"><svg><use href="#mute"/></svg></button>
+   <button class="tool" id="hold" title="暂停飘落" aria-label="暂停飘落" aria-pressed="false"><svg><use href="#pause"/></svg></button>
+   <button class="tool" id="full" title="全屏" aria-label="全屏"><svg><use href="#enter"/></svg></button>
+  </nav>
+ </header>
+ <section class="greeting" aria-label="圣诞贺卡">
+  <h1 id="title"><svg id="lettering" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="初音圣诞树，Merry Christmas" viewBox="0 0 500 395" fill="none">
+<defs>
+ <linearGradient id="iceText" x1="0" x2=".065" y1="0" y2="1">
+  <stop stop-color="#d1fff9"/><stop offset=".32" stop-color="#87ffe7"/><stop offset=".94" stop-color="#42ead6"/>
+ </linearGradient>
+ <linearGradient id="pearlText" x1="0" x2=".1" y1="0" y2="1">
+  <stop stop-color="#fffefa"/><stop offset=".55" stop-color="#fffef8"/><stop offset="1" stop-color="#e6fbff"/>
+ </linearGradient>
+ <linearGradient id="hatText" x1=".27" y1="0" x2=".63" y2="1"><stop stop-color="#ff6963"/><stop offset=".52" stop-color="#f93950"/><stop offset="1" stop-color="#bf133b"/></linearGradient>
+ <path id="four" d="M0-20Q2-1 15 0Q1 2 0 20Q-1.5 1-15 0Q-2-2 0-20Z"/>
+ <g id="chu">
+  <path d="M17 7l9 9M7 29Q23 28 40 26Q31 48 6 62M24 49L23 92M42 47L32 56L43 68M50 20Q73 18 92 18L89 74Q88 96 71 86M67 22Q66 68 45 89"/>
+ </g>
+ <g id="yin">
+  <path d="M46 5l6 8M16 20L85 18M31 22L36 37M69 21L63 38M6 42L94 40M22 93L21 58L79 56L78 93M23 75L77 73M24 92L77 90"/>
+ </g>
+ <g id="sheng">
+  <path d="M15 12Q53 10 84 11Q65 37 8 48M25 14Q42 38 92 45M50 50L50 85M19 64L81 62M8 89L92 87"/>
+ </g>
+ <g id="dan">
+  <path d="M9 9l12 10M4 34L18 32L16 80L29 68M34 14L49 12L35 39L50 37Q46 74 28 92M32 55Q49 91 95 86M61 17L91 7M62 41L62 66L94 64M78 15L78 63M79 38L94 35"/>
+ </g>
+ <g id="shu">
+  <path d="M8 32L35 30M23 9L22 92M22 36Q16 54 6 66M25 44L34 55M42 24L62 22Q60 63 36 85M40 42L61 75M69 33L96 31M86 8L86 82Q86 93 73 87M69 50L72 60"/>
+ </g>
+ <g id="hatsmall">
+  <path d="M1 14C1-15 11-42 27-54C43-66 66-61 88-34L68-33L48-43Q54-26 75 4Z" fill="#0a4160" stroke="#0a4160" stroke-linejoin="round" stroke-width="10"/>
+  <path d="M2 7C4-20 13-48 34-58Q57-67 84-35L69-29L49-39Q56-20 74 3Z" fill="url(#hatText)"/>
+  <path d="M21-34Q26-46 37-49" stroke="#ffaaa0" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="83" cy="-30" r="14" fill="#fff9ee" stroke="#0a4160" stroke-width="3"/>
+  <path d="M4 0Q29-11 70-8C85-8 88 9 75 14Q44 11 7 21C-6 24-12 4 4 0" fill="#fffcf5" stroke="#0a4160" stroke-width="4"/>
+ </g>
+ <g id="holly">
+  <path d="M0 0Q-15-10-11-19Q-10-27-19-38Q-8-39-4-47Q4-38 13-38Q7-28 13-23Q7-4 0 0M5 5Q12-14 26-15Q31-13 40-18Q40-7 48-4Q39 1 36 8Q28 5 23 10Q12 13 5 5" fill="#1bd4a5" stroke="#0d5171" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M0-3L-4-30M10 4L30-4" stroke="#087470" stroke-linecap="round" stroke-width="3"/>
+  <g fill="#ff4655" stroke="#932040" stroke-width="2"><circle cx="-9" cy="6" r="10"/><circle cx="5" cy="0" r="10"/><circle cx="6" cy="15" r="10"/></g>
+  <g fill="#ffddc8"><circle cx="-11" cy="2" r="3"/><circle cx="3" cy="-4" r="3"/><circle cx="4" cy="11" r="3"/></g>
+ </g>
+ <g id="glyphs">
+  <use xlink:href="#chu" transform="translate(121 36) scale(1.15) rotate(-6 51 50)"/>
+  <use xlink:href="#yin" transform="translate(255 30) scale(1.15) rotate(5 50 50)"/>
+  <use xlink:href="#sheng" transform="translate(57 169) scale(1.17) rotate(-6 50 50)"/>
+  <use xlink:href="#dan" transform="translate(187 161) scale(1.2) rotate(1 50 50)"/>
+  <use xlink:href="#shu" transform="translate(320 164) scale(1.154) rotate(6 50 50)"/>
+ </g>
+ <g id="ink" stroke-linecap="round" stroke-linejoin="round">
+  <use xlink:href="#glyphs" y="12" stroke="#082d55" stroke-width="23"/>
+  <use xlink:href="#glyphs" y="5" stroke="#0a4364" stroke-width="23"/>
+  <use xlink:href="#glyphs" stroke="#164a6c" stroke-width="20.5"/>
+  <use xlink:href="#glyphs" y="3" stroke="#229eae" stroke-width="12.65"/>
+  <use xlink:href="#glyphs" stroke="url(#pearlText)" stroke-width="11.8"/>
+  <g stroke="url(#iceText)" stroke-width="11.7">
+   <use xlink:href="#sheng" transform="translate(57 169) scale(1.17) rotate(-6 50 50)"/>
+   <use xlink:href="#dan" transform="translate(187 161) scale(1.2) rotate(1 50 50)"/>
+   <use xlink:href="#shu" transform="translate(320 164) scale(1.154) rotate(6 50 50)"/>
+  </g>
+  <path d="M66 187Q65 171 83 172Q89 160 102 164Q115 151 131 161Q154 154 157 168Q149 176 132 174Q125 174 124 184C121 199 113 195 111 185Q109 177 94 182Q72 191 66 187" fill="#faffff"/>
+  <path d="M322 207Q319 197 330 196C333 185 357 185 364 202Q367 209 355 207Q350 207 349 213Q346 223 343 211Q341 204 322 207M234 179Q237 168 251 169Q256 157 269 163Q286 158 290 172L261 176Q252 176 251 183Q247 192 244 182Z" fill="#fcffff"/>
+ </g>
+ <!-- Drawn as connected strokes to keep the card independent of installed fonts. -->
+ <g id="merry" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M-4 22C-15 11 7-10 15-3Q21 3 6 43C8 33 32-4 37-4C41-3 25 41 30 38Q58-8 60-3Q45 44 54 41C62 40 69 12 77 23C79 29 69 34 64 32Q60 47 76 39Q82 35 87 22L83 40Q94 16 99 23L97 29Q104 35 110 21L105 41Q117 16 121 23Q116 32 125 29M130 21Q117 55 141 29L146 19Q143 41 125 61C113 69 113 54 145 39L158 30"/>
+  <path transform="translate(6 0)" d="M192 11C200-13 174-4 166 16C157 37 161 47 179 39C194 33 207-8 202 0L188 40Q212 8 205 30C196 51 221 29 220 19L215 40Q228 17 232 22C228 29 233 32 239 25L242 19C230 50 243 44 254 22Q264 11 262 23M245 38Q261 49 262 35L254 23M263 36L275 7Q251 66 292 20L286 40Q311 9 299 33L298 39Q321 6 312 30Q304 55 329 21Q347 11 343 27Q343 12 327 28Q313 55 343 26Q331 58 356 23Q365 12 365 23M347 38Q364 48 366 35L357 23M267 19L283 17M245 9L246 8"/>
+  <path d="M77 54Q173 44 271 54T390 54M361 51L396 53" stroke-width="1.4"/>
+ </g>
+</defs>
+<g transform="rotate(-5 250 174)">
+ <use xlink:href="#ink"/>
+ <use xlink:href="#hatsmall" transform="translate(104 48) rotate(-17) scale(.83)"/>
+ <use xlink:href="#holly" transform="translate(379 146) scale(.89) rotate(18)"/>
+ <g fill="#ffe492"><use xlink:href="#four" transform="translate(63 106) scale(1.1)"/><use xlink:href="#four" transform="translate(409 49)"/><use xlink:href="#four" transform="translate(468 229) scale(.9)"/></g>
+ <g fill="#eeffff"><use xlink:href="#four" transform="translate(88 72) scale(.52)"/><use xlink:href="#four" transform="translate(435 80) scale(.55)"/><use xlink:href="#four" transform="translate(32 238) scale(.71)"/></g>
+</g>
+<g transform="translate(79 320) rotate(-5) scale(.913)">
+ <use xlink:href="#merry" stroke="#17436a" stroke-width="7.8"/>
+ <use xlink:href="#merry" stroke="#ffe4a4" stroke-width="3.52"/>
+</g>
+</svg>
+</h1>
+  <div class="actions">
+   <button id="pour" class="action primary"><svg><use href="#shower"/></svg><span>召唤初音雨</span></button>
+   <button id="closet" class="action secondary" aria-haspopup="dialog"><svg><use href="#book"/></svg><span>布偶图鉴</span></button>
+  </div>
+ </section>
+ <div class="hint" id="hint"><svg><use href="#drag"/></svg><span>拖动旋转</span><i></i><span id="hint2">滚轮缩放</span><i></i><span>点击飘落</span></div>
+ <div class="utility">
+  <button class="paper" id="sweep" title="清理飘落的布偶（C）" aria-label="清理飘落的布偶"><svg><use href="#broom"/></svg><span>清理</span><b id="total" hidden>0</b></button>
+  <button class="paper" id="reset" title="还原视角" aria-label="还原视角"><svg><use href="#home"/></svg></button>
+  <button class="paper" id="postcard" title="将当前画面保存为 PNG"><svg><use href="#cam"/></svg><span>保存贺卡</span></button>
+ </div>
+ <button id="collection" aria-haspopup="dialog"><span class="avatars" id="avatars"></span><span id="which">随机飘落</span><svg><use href="#forward"/></svg></button>
+ <div id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+<dialog id="album" aria-labelledby="albumname">
+ <div class="albumbody">
+  <div class="albumtop"><span><svg><use href="#book"/></svg>布偶图鉴</span><span id="folio"></span><button class="tool" id="close" aria-label="关闭图鉴" title="关闭"><svg><use href="#cross"/></svg></button></div>
+  <div class="model">
+   <canvas id="solo" width="640" height="530" aria-label="拖动转看布偶" tabindex="0"></canvas>
+   <button class="turn" id="prev" aria-label="上一款"><svg><use href="#backward"/></svg></button>
+   <button class="turn" id="next" aria-label="下一款"><svg><use href="#forward"/></svg></button>
+  </div>
+  <h2 id="albumname"></h2>
+  <p id="about"></p>
+  <div id="portraits" role="group" aria-label="选择款式"></div>
+  <div class="albumactions">
+   <button id="use" class="action primary"><svg><use href="#shower"/></svg>只下这款</button>
+   <button id="any" class="action secondary"><svg><use href="#shuffle"/></svg>全部随机</button>
+  </div>
+  <p class="credit">角色 © Crypton Future Media, INC.　玩偶设计 三月八日　·　非官方同人习作<br><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187" target="_blank" rel="noopener noreferrer">Jingle Bells · Kevin MacLeod (incompetech.com)</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a><br>纯音乐全曲 · 降低音量并转码</p>
+ </div>
+</dialog>
+<div id="prep" role="status"><svg><use href="#snow"/></svg><span id="wait">正在堆起初音圣诞树…</span></div>
+<script>window.fail=msg=>{
+ window.__error=String(msg);
+ const wait=document.getElementById('wait');
+ wait.textContent=/WebGL|context/i.test(msg)?'请用支持 WebGL 2 的浏览器打开，并启用硬件加速。':'加载中断了，请检查网络后重试。';
+ document.getElementById('prep').hidden=false;
+ const button=document.createElement('button');
+ button.textContent='重新加载';button.onclick=()=>location.reload();
+ button.style.cssText='border-radius:18px;padding:9px 16px;background:#65ecdf;color:#052b4d;font-weight:700';
+ wait.append(' ',button);
+}</script>
+<script type="application/json" id="setup">{"panels":{"source":"1650c5a9a0bf0de962f7ed4dd34db77a3d827a6fecb064b4c490f7f30f358e46","levels":[{"total":12308,"points":7622,"list":[{"id":0,"color":"ivory","offset":0,"nv":553,"ni":2994},{"id":0,"color":"sea","offset":12624,"nv":1269,"ni":7131},{"id":2,"color":"eye","offset":42114,"nv":51,"ni":222},{"id":3,"color":"rim","offset":43170,"nv":46,"ni":180},{"id":5,"color":"rim","offset":44082,"nv":19,"ni":78},{"id":6,"color":"eye","offset":44466,"nv":50,"ni":222},{"id":7,"color":"rim","offset":45510,"nv":46,"ni":180},{"id":9,"color":"rim","offset":46422,"nv":19,"ni":78},{"id":10,"color":"smile","offset":46806,"nv":64,"ni":294},{"id":11,"color":"rim","offset":48162,"nv":55,"ni":240},{"id":13,"color":"sea","offset":49302,"nv":196,"ni":924},{"id":13,"color":"hem","offset":53502,"nv":26,"ni":72},{"id":14,"color":"sea","offset":53958,"nv":196,"ni":924},{"id":14,"color":"hem","offset":58158,"nv":26,"ni":72},{"id":15,"color":"sea","offset":58614,"nv":174,"ni":795},{"id":15,"color":"hem","offset":62292,"nv":26,"ni":72},{"id":16,"color":"sea","offset":62748,"nv":94,"ni":420},{"id":16,"color":"hem","offset":64716,"nv":26,"ni":72},{"id":17,"color":"sea","offset":65172,"nv":92,"ni":420},{"id":17,"color":"hem","offset":67116,"nv":26,"ni":72},{"id":18,"color":"sea","offset":67572,"nv":61,"ni":261},{"id":18,"color":"hem","offset":68826,"nv":26,"ni":72},{"id":19,"color":"ear","offset":69282,"nv":136,"ni":720},{"id":20,"color":"pink","offset":72354,"nv":46,"ni":168},{"id":21,"color":"loop","offset":73242,"nv":109,"ni":405},{"id":21,"color":"ribbon","offset":75360,"nv":34,"ni":90},{"id":22,"color":"nap","offset":75948,"nv":630,"ni":3588},{"id":23,"color":"ear","offset":90684,"nv":132,"ni":720},{"id":24,"color":"pink","offset":93708,"nv":44,"ni":168},{"id":25,"color":"loop","offset":94572,"nv":109,"ni":408},{"id":25,"color":"ribbon","offset":96696,"nv":34,"ni":90},{"id":26,"color":"nap","offset":97284,"nv":627,"ni":3588},{"id":27,"color":"lining","offset":111984,"nv":55,"ni":234},{"id":28,"color":"slate","offset":113112,"nv":435,"ni":1824},{"id":28,"color":"turq","offset":121980,"nv":179,"ni":693},{"id":29,"color":"shirt","offset":125514,"nv":370,"ni":2040},{"id":31,"color":"collar","offset":134034,"nv":148,"ni":738},{"id":33,"color":"turq","offset":137286,"nv":23,"ni":72},{"id":34,"color":"turq","offset":137706,"nv":24,"ni":72},{"id":35,"color":"tie","offset":138138,"nv":117,"ni":525},{"id":35,"color":"hem","offset":140592,"nv":26,"ni":72},{"id":36,"color":"tie","offset":141048,"nv":59,"ni":234},{"id":37,"color":"ivory","offset":142224,"nv":137,"ni":708},{"id":38,"color":"turq","offset":145284,"nv":65,"ni":198},{"id":38,"color":"slate","offset":146460,"nv":45,"ni":129},{"id":39,"color":"slate","offset":147258,"nv":85,"ni":321},{"id":39,"color":"turq","offset":148920,"nv":29,"ni":84},{"id":39,"color":"foot","offset":149436,"nv":48,"ni":210},{"id":43,"color":"ivory","offset":150432,"nv":140,"ni":708},{"id":44,"color":"turq","offset":153528,"nv":193,"ni":774},{"id":44,"color":"slate","offset":157392,"nv":123,"ni":495},{"id":45,"color":"red","offset":159858,"nv":63,"ni":282},{"id":46,"color":"red","offset":161178,"nv":25,"ni":72},{"id":47,"color":"red","offset":161622,"nv":29,"ni":84},{"id":48,"color":"slate","offset":162138,"nv":86,"ni":321},{"id":48,"color":"turq","offset":163812,"nv":29,"ni":87},{"id":48,"color":"foot","offset":164334,"nv":47,"ni":207}]},{"total":57074,"points":33018,"list":[{"id":0,"color":"ivory","offset":165312,"nv":2251,"ni":12882},{"id":0,"color":"sea","offset":218088,"nv":5339,"ni":30678},{"id":2,"color":"eye","offset":343512,"nv":190,"ni":960},{"id":3,"color":"rim","offset":347712,"nv":161,"ni":786},{"id":5,"color":"rim","offset":351216,"nv":77,"ni":348},{"id":6,"color":"eye","offset":352836,"nv":191,"ni":960},{"id":7,"color":"rim","offset":357048,"nv":158,"ni":786},{"id":9,"color":"rim","offset":360516,"nv":77,"ni":348},{"id":10,"color":"smile","offset":362136,"nv":249,"ni":1260},{"id":11,"color":"rim","offset":367644,"nv":201,"ni":1032},{"id":13,"color":"sea","offset":372120,"nv":748,"ni":3987},{"id":13,"color":"hem","offset":389070,"nv":79,"ni":231},{"id":14,"color":"sea","offset":390480,"nv":743,"ni":3990},{"id":14,"color":"hem","offset":407376,"nv":79,"ni":231},{"id":15,"color":"sea","offset":408786,"nv":641,"ni":3417},{"id":15,"color":"hem","offset":423312,"nv":74,"ni":216},{"id":16,"color":"sea","offset":424632,"nv":346,"ni":1809},{"id":16,"color":"hem","offset":432402,"nv":56,"ni":162},{"id":17,"color":"sea","offset":433398,"nv":349,"ni":1812},{"id":17,"color":"hem","offset":441210,"nv":56,"ni":162},{"id":18,"color":"sea","offset":442206,"nv":219,"ni":1128},{"id":18,"color":"hem","offset":447090,"nv":47,"ni":135},{"id":19,"color":"ear","offset":447924,"nv":545,"ni":3102},{"id":20,"color":"pink","offset":460668,"nv":152,"ni":714},{"id":21,"color":"loop","offset":463920,"nv":391,"ni":1758},{"id":21,"color":"ribbon","offset":472128,"nv":125,"ni":387},{"id":22,"color":"nap","offset":474402,"nv":2647,"ni":15432},{"id":23,"color":"ear","offset":537030,"nv":539,"ni":3102},{"id":24,"color":"pink","offset":549702,"nv":152,"ni":714},{"id":25,"color":"loop","offset":552954,"nv":386,"ni":1755},{"id":25,"color":"ribbon","offset":561096,"nv":124,"ni":390},{"id":26,"color":"nap","offset":563364,"nv":2646,"ni":15432},{"id":27,"color":"lining","offset":625980,"nv":202,"ni":1008},{"id":28,"color":"slate","offset":630420,"nv":1577,"ni":7848},{"id":28,"color":"turq","offset":665040,"nv":663,"ni":2979},{"id":29,"color":"shirt","offset":678954,"nv":1521,"ni":8784},{"id":30,"color":"stitch","offset":714774,"nv":1975,"ni":7350},{"id":31,"color":"collar","offset":753174,"nv":585,"ni":3174},{"id":32,"color":"stitch","offset":766542,"nv":1116,"ni":4182},{"id":33,"color":"turq","offset":788298,"nv":76,"ni":318},{"id":34,"color":"turq","offset":789846,"nv":78,"ni":318},{"id":35,"color":"tie","offset":791418,"nv":446,"ni":2271},{"id":35,"color":"hem","offset":801312,"nv":49,"ni":141},{"id":36,"color":"tie","offset":802182,"nv":207,"ni":1008},{"id":37,"color":"ivory","offset":806682,"nv":546,"ni":3042},{"id":38,"color":"turq","offset":819318,"nv":214,"ni":870},{"id":38,"color":"slate","offset":823626,"nv":137,"ni":558},{"id":39,"color":"slate","offset":826386,"nv":295,"ni":1398},{"id":39,"color":"turq","offset":832722,"nv":88,"ni":372},{"id":39,"color":"foot","offset":834522,"nv":180,"ni":900},{"id":40,"color":"hem","offset":838482,"nv":143,"ni":648},{"id":41,"color":"stitch","offset":841494,"nv":25,"ni":72},{"id":42,"color":"stitch","offset":841938,"nv":25,"ni":72},{"id":43,"color":"ivory","offset":842382,"nv":546,"ni":3042},{"id":44,"color":"turq","offset":855018,"nv":696,"ni":3336},{"id":44,"color":"slate","offset":870042,"nv":449,"ni":2145},{"id":45,"color":"red","offset":879720,"nv":236,"ni":1224},{"id":46,"color":"red","offset":885000,"nv":60,"ni":228},{"id":47,"color":"red","offset":886176,"nv":90,"ni":366},{"id":48,"color":"slate","offset":887988,"nv":296,"ni":1398},{"id":48,"color":"turq","offset":894336,"nv":88,"ni":372},{"id":48,"color":"foot","offset":896136,"nv":181,"ni":900},{"id":49,"color":"hem","offset":900108,"nv":140,"ni":648},{"id":50,"color":"stitch","offset":903084,"nv":25,"ni":72},{"id":51,"color":"stitch","offset":903528,"nv":25,"ni":72}]}]},"audio":{"bell":"./bell.wav","harp":"./harp.wav","jingle":"./jingle.ogg"},"score":{"seconds":102.06041666666667,"title":"Jingle Bells","composer":"James Lord Pierpont","performer":"Kevin MacLeod","page":"https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187","licenseURL":"https://creativecommons.org/licenses/by/3.0/","isrc":"USUAN1100187"}}</script>
+<script type="module" src="./snow.js" onerror="window.fail('network')"></script><!-- Rapier 3D 0.21.0 | https://github.com/dimforge/rapier.js
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2020 Dimforge EURL
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+--></body></html>

@@ -1,0 +1,42 @@
+[
+  {
+    "file": "docs/harp.wav",
+    "source": "https://versilian-studios.com/vsco-community/",
+    "creator": "Versilian Studios",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Harp/KSHarp_C5_mf.wav",
+    "sha256": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517",
+    "start_s": 0.006956916099773242,
+    "end_s": 2.636956916099773,
+    "sha256_trimmed": "c69170376681aa6f6e0812783afbce624ef6aec4acc4519e94ca0dd568458f89"
+  },
+  {
+    "file": "docs/bell.wav",
+    "source": "https://github.com/sgossner/VCSL",
+    "creator": "Versilian Studios",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://raw.githubusercontent.com/sgossner/VCSL/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hand%20Bells%2C%20Nepalese/HB_1.wav",
+    "sha256": "46e19962db5cb9b339f22609f1c529cd187249c36f3bcd05d4002179c403c222",
+    "start_s": 0,
+    "end_s": 1.38,
+    "sha256_trimmed": "3b0c1e391c0a8ec015f8e16b74300f85a16d107a613d99a9a6c8eb3175cd50db"
+  },
+  {
+    "title": "Jingle Bells",
+    "performer": "Kevin MacLeod",
+    "composer": "James Lord Pierpont",
+    "isrc": "USUAN1100187",
+    "seconds": 102.06041666666667,
+    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187",
+    "filePage": "https://commons.wikimedia.org/wiki/File:Jingle_Bells_(ISRC_USUAN1100187).mp3",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "rawSha256": "cb029b223a6e42c60714263616a1400f1a81141e298c29c7b20895030cba843b",
+    "treatment": "全长器乐录音，音量降低 3.3 dB，转成 48 kHz 立体声 Opus 和 MP3。",
+    "files": {
+      "docs/jingle.ogg": "1979b57f3730ae6c572a962843ee2687254e2c63444c62e92ab6f5425de72b8f",
+      "docs/jingle.mp3": "56aa609e3a6c662da6ce10dad01e263ed851036bb3eaebe711b2af21dab925de"
+    }
+  }
+]
